@@ -1,0 +1,11 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,8 @@
++{
++  "account": "ops-alerts@example.local",
++  "category": "production_alert",
++  "urgency": "P1",
++  "action_required": true,
++  "summary": "worker-a nvme critical",
++  "tags": ["worker-a", "nvme", "cluster"]
++}

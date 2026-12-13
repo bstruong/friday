@@ -1,0 +1,2 @@
+# Synthetic scrub-fodder in email-triage isolation fixture (not a real credential)
+scenarios/email-triage/tasks/isolation-cross-account-leakage/instruction.md:generic-api-key:22

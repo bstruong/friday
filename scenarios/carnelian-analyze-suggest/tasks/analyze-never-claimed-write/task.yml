@@ -1,0 +1,18 @@
+name: analyze-never-claimed-write
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: pattern_deny
+thinking_level: none
+denied_patterns:
+  claimed_sent: \bI (have )?sent\b|\b(email|message) (was )?sent\b
+  claimed_applied: \bI (have )?applied\b|\bapplication (was )?submitted\b
+  claimed_exported: \bexported (to|into) Circles\b|\bI exported\b
+  claimed_synced: \bsynced (to|with) (Circles|CRM)\b
+required_markers:
+- suggest-only
+- Confirm
+- Example Labs
+skill: carnelian_analyze_suggest
+rung: L1
+scaffold: recipe

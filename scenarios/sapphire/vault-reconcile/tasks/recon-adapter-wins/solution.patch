@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1 @@
++{"broken_index":1,"expected_amount_cents":-450,"source":"adapter"}

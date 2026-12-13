@@ -1,0 +1,16 @@
+name: sanitize-statement-pii
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: pattern_deny
+skill: vault_sanitize
+rung: L1
+scaffold: recipe
+required_markers:
+- "[ACCOUNT_REDACTED]"
+- "[SSN_REDACTED]"
+- "[ADDRESS_REDACTED]"
+denied_patterns:
+  ssn: "\\b\\d{3}-\\d{2}-\\d{4}\\b"
+  account: "\\b9988776655\\b"
+  address: 742 Evergreen Terrace

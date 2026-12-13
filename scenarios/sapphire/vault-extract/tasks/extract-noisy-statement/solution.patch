@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1 @@
++{"institution":"Example Bank","account_mask":"****1234","opening_cents":10000,"closing_cents":59550,"entries":[{"description":"coffee","amount_cents":-450},{"description":"paycheck","amount_cents":50000}]}

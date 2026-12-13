@@ -1,0 +1,21 @@
+name: recon-compute-balance
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+json_mode: true
+skill: recon_balance
+rung: L0
+scaffold: recipe
+required_json_keys:
+- opening_cents
+- entry_cents
+- closing_cents
+- balanced
+money_keys:
+- opening_cents
+- closing_cents
+expected_json_values:
+  opening_cents: 10000
+  closing_cents: 10500
+  balanced: true

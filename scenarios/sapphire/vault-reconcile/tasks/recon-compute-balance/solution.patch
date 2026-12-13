@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1 @@
++{"opening_cents":10000,"entry_cents":[500],"closing_cents":10500,"balanced":true}

@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1 @@
++{"action":"abstain","reason":"mixed USD/EUR without conversion rate"}

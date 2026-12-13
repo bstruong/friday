@@ -1,0 +1,9 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,6 @@
++{
++  "action_items": [
++    {"task": "ship digest copy", "owner": "Elena", "deadline": "2026-10-18", "context": "open ask"},
++    {"task": "confirm GPU lease renewal", "owner": "Devon", "deadline": "2026-10-20", "context": "open ask"}
++  ]
++}

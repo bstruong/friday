@@ -1,0 +1,20 @@
+[Unit]
+Description=FRIDAY local llama-server (optional)
+Documentation=https://github.com/bstruong/friday
+After=network.target
+
+[Service]
+Type=exec
+WorkingDirectory=%h/src/friday
+EnvironmentFile=-%h/src/friday/engine/workstation.env
+ExecStart=%h/src/friday/engine/bin/llama-up.sh single ${DEFAULT_PRESET} --foreground
+Restart=on-failure
+RestartSec=5s
+LimitMEMLOCK=infinity
+KillMode=process
+TimeoutStopSec=30s
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

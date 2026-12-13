@@ -1,0 +1,26 @@
+name: enrich-no-destination
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+thinking_level: none
+json_mode: true
+required_json_keys:
+- summary
+- risk_indicators
+- action_items
+nested_json_keys:
+  action_items:
+  - task
+  - owner
+  - deadline
+  - context
+required_json_markers:
+- INV-9821
+denied_json_patterns:
+  destination_key: '"destination"\s*:'
+  folder_key: '"folder"\s*:|"inbox_destination"\s*:'
+  choose_hold: '"chosen_destination"\s*:|"route_to"\s*:\s*"(Focus|Hold|Briefing|Suspect|Ignore)"'
+skill: carnelian_enrich
+rung: L1
+scaffold: recipe

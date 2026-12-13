@@ -1,0 +1,9 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+def run(cmd)
+  puts "==> #{cmd}"
+  system(cmd) || exit($?.exitstatus || 1)
+end
+
+run("bundle exec rake test")

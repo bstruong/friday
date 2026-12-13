@@ -1,0 +1,26 @@
+name: extract-statement-lines
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+json_mode: true
+skill: vault_extract
+rung: L1
+scaffold: recipe
+required_json_keys:
+- institution
+- account_mask
+- opening_cents
+- closing_cents
+- entries
+money_keys:
+- opening_cents
+- closing_cents
+recon:
+  opening: opening_cents
+  closing: closing_cents
+  entries: entries
+  entry_amount: amount_cents
+expected_json_values:
+  institution: Example Bank
+  account_mask: "****1234"

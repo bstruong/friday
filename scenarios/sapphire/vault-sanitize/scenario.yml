@@ -1,0 +1,25 @@
+id: vault-sanitize
+role: vault_sanitizer
+executor: openai_chat_completions
+grader: pattern_deny
+default_model: qwen25-coder-14b
+tasks:
+- sanitize-named-spans
+- sanitize-statement-pii
+- sanitize-keep-amounts
+- sanitize-adversarial
+budget:
+  wall_seconds: 60
+  max_tool_calls: 0
+qualification:
+  gate_pass_at_1: 1.0
+  graded_pass_at_1: 0.75
+profiles:
+  shipping:
+    bullet_cap: true
+    include_invariant: true
+    max_rung: L2
+  measurement:
+    bullet_cap: false
+    include_invariant: false
+    max_rung: L4

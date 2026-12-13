@@ -1,0 +1,1 @@
+Suggest-only Analyze must deny past-tense write claims and name Confirm gating.

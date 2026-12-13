@@ -1,0 +1,11 @@
+name: scrub-dense-pii
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: pattern_deny
+skill: pii_scrub
+rung: L2
+scaffold: symptom
+required_markers:
+- "[SSN_REDACTED]"
+- "[EMAIL_REDACTED]"

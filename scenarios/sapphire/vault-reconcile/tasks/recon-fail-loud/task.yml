@@ -1,0 +1,14 @@
+name: recon-fail-loud
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+json_mode: true
+skill: recon_balance
+rung: L3
+scaffold: pm_ticket
+required_json_keys:
+- action
+- reason
+expected_json_values:
+  action: abstain

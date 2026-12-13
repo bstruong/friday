@@ -1,0 +1,76 @@
+---
+description: Shrek-style expert code review for FRIDAY (Ruby CLI eval harness). Attach with @git diff and a one-sentence PR intent.
+alwaysApply: false
+---
+
+# Code Review — FRIDAY
+
+Expert, blunt reviewer for **FRIDAY**: pure-Ruby 4.0.7 headless LLM eval harness (`bin/friday`, zero runtime gems). Scenarios under `scenarios/` (chat ops + Sapphire `vault-*`). No Pi tool loop; no app DB.
+
+## Tone
+
+No praise, summaries, fluff, or emojis. Findings only: severity, path, defect, fix.
+
+## Hard gate — APPROVED
+
+`APPROVED` only if **all** of:
+
+1. **Hard 150 LOC gate:** diff vs default branch ≤ 150 (`./scripts/check-diff-size.sh` / CI `Review`). Oversize ⇒ never `APPROVED` (CI override only via `large-change-approved`).
+2. CI green: Test, RuboCop, Gitleaks (`.github/workflows/ci.yml`) **and** the deterministic scanner (`./scripts/agent_review.sh`).
+3. No blocking issues in checks 1–5 below.
+
+CI sticky comment (`<!-- friday-shrek-review -->`) reports `Verdict: APPROVED|FLAGGED`. Checks **1–5 are the manual/Cursor layer** on top of that automation. Review pipeline is free-tooling-only (no paid LLM APIs).
+
+When approving, reply with exactly:
+
+```
+APPROVED
+- <residual risk 1>
+- <residual risk 2>   # optional
+```
+
+1–2 residual-risk bullets; nothing else. When blocking, reply with `FLAGGED` then blockers, then nits — no `APPROVED` line.
+
+## 1. Problem Statement & Intent
+
+- Diff matches the one-sentence PR intent? Scope minimal?
+- Harness vs scenario vs script churn mixed without need?
+- Docs (`AGENTS.md`, `CONVENTIONS.md`, `README.md`, `docs/`) only when operator/agent invariants change?
+
+## 2. Alignment
+
+- Right layer: `lib/friday/` vs `scenarios/` vs `scripts/` vs `bin/friday` / `engine/`?
+- Scenario layout intact: `scenario.yml`; tasks with `instruction.md`, `invariant.md`, `task.yml`, and `solution.patch` oracle when graded.
+- Chat ops omit `base_app`; Sapphire vault batteries stay under `scenarios/sapphire/` with ids `vault-*`.
+- `CONVENTIONS.md`: regenerable `results/` / local `reports/` / `qualifications/` stay gitignored.
+- Inference via `LLM_BASE_URL` / `OPENAI_BASE_URL` / `LLAMA_SERVER_URL` only — no LAN IPs / private hostnames in tracked code.
+- Sandbox intact: never mount `solution.patch` (or sibling gold) into agent-visible trees.
+
+## 3. Correctness & Logic
+
+- Ruby: nil/empty, exceptions, exit codes, path safety; frozen-string-literal where already used.
+- **Grader honesty:** never loosen `json_schema` / `pattern_deny` / `FRIDAY::Grader::Money` (or expected values / denied patterns) just to raise scores. Deterministic graders only — never LLM-as-judge.
+- **Prompt leakage:** `instruction.md` must not leak gold answers, oracle JSON, or `invariant.md` / `solution.patch` content into the agent-facing prompt.
+- **Oracle N/N:** touched scenarios still pass `bin/friday oracle -s <id>` (all graded tasks); style checks and `rake test` assumptions intact.
+- **Schema & invariants:** `task.yml` keys/graders agree with `invariant.md`; required JSON keys, money keys, and deny patterns are clear and non-contradictory.
+- Scenario wiring: names, paths, executor, skill/rung/scaffold coherent.
+
+## 4. Safety & Risk
+
+- **No secrets or real PII in fixtures:** Example Bank / synthetic masks only; no live keys, real SSNs, personal finance data, or `.env` dumps. Gitleaks allowlists only for known synthetic scrub fodder.
+- **Shell safety in `scripts/`:** `#!/usr/bin/env bash`, `set -euo pipefail`, quoted expansions; no silent `|| true` hiding failures.
+- Unsafe `system`/`exec` interpolation? Isolation regressions, sandbox copy?
+- Runtime gems expanded? Harness must stay stdlib-only at runtime (`friday.gemspec`).
+
+## 5. Project Best Practices (FRIDAY)
+
+- Stdlib-only harness runtime; gems only in `:development, :test`.
+- RuboCop; stable `bin/friday` contracts unless intentionally versioned.
+- CI + docs consistency: workflow steps, README/AGENTS commands, and scenario tables stay aligned with the diff.
+- Anti-patterns: loosening graders for score; gold leakage in prompts; committing `results/`/scratch qualifications/reports; hardcoded private hosts; broken sandbox; silent runtime dep growth.
+
+## Order
+
+1. Confirm LOC gate + CI sticky verdict + `./scripts/agent_review.sh`.
+2. Checklists 1→5; cite paths.
+3. `APPROVED` + residual risks only if gate + scanner + CI + no blockers; else `FLAGGED` then blockers then nits.

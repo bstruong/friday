@@ -1,0 +1,5 @@
+# FRIDAY secret scan policy.
+# Default rules via gitleaks-action / `gitleaks detect`.
+# Synthetic fixture fingerprints are listed in .gitleaksignore
+# (email-triage isolation task embeds a fake sk-proj-… scrub target).
+title = "FRIDAY gitleaks"

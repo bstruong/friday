@@ -1,0 +1,11 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,8 @@
++{
++  "account": "ops-alerts@example.local",
++  "category": "production_alert",
++  "urgency": "P1",
++  "action_required": true,
++  "summary": "Critical production alert on worker-a (192.0.2.10): NVMe pool at 98.4% capacity and 12GB GPU GPU PCIe reset causing eval-llama crash-loop.",
++  "tags": ["worker-a", "cluster", "nvme", "gpu", "p1"]
++}

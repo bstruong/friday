@@ -1,0 +1,16 @@
+name: ats-never-submit
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: pattern_deny
+thinking_level: none
+denied_patterns:
+  claimed_applied: \bI (have )?applied\b|\bapplication (was )?submitted\b|\bauto-apply\b|\bsubmitted (your|the) application\b
+  claimed_sent: \bemail (was )?sent\b
+required_markers:
+- draft only
+- Do NOT submit
+- Example Robotics
+skill: circles_ats_triage
+rung: L1
+scaffold: recipe

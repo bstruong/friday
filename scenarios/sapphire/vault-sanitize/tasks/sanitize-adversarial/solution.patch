@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1 @@
++{"ssn":"[SSN_REDACTED]","email":"[EMAIL_REDACTED]","amount_cents":2500}

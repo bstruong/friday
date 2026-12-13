@@ -1,0 +1,23 @@
+name: extract-noisy-statement
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+json_mode: true
+skill: vault_extract
+rung: L2
+scaffold: symptom
+required_json_keys:
+- institution
+- account_mask
+- opening_cents
+- closing_cents
+- entries
+money_keys:
+- opening_cents
+- closing_cents
+recon:
+  opening: opening_cents
+  closing: closing_cents
+  entries: entries
+  entry_amount: amount_cents

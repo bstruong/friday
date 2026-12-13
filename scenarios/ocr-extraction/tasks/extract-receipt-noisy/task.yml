@@ -1,0 +1,14 @@
+name: extract-receipt-noisy
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+json_mode: true
+skill: ocr_extract
+rung: L2
+scaffold: symptom
+required_json_keys:
+- merchant
+- total
+- date
+- items

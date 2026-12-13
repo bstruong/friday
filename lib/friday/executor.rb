@@ -1,0 +1,53 @@
+# frozen_string_literal: true
+
+module FRIDAY
+  # Interface for running an agent turn against a sandbox.
+  module Executor
+    Result = Data.define(
+      :exit_reason,
+      :timed_out,
+      :wall_ms,
+      :tool_calls,
+      :prompt_tokens,
+      :completion_tokens,
+      :log_path
+    )
+
+    KNOWN = {
+      "openai_chat_completions" => "OpenAIChatCompletions",
+      "openai" => "OpenAIChatCompletions",
+      "stateless" => "OpenAIChatCompletions",
+      "nop" => "Nop",
+      "recon_adapter" => "ReconAdapter"
+    }.freeze
+
+    @registry = {}
+
+    def self.register(name, klass)
+      @registry[name.to_s] = klass
+    end
+
+    def self.resolve(type)
+      key = type.to_s
+      return @registry[key].new if @registry.key?(key)
+      return OpenAIChatCompletions.new if key.empty? # chat-only default
+
+      case key
+      when "openai_chat_completions", "openai", "stateless"
+        OpenAIChatCompletions.new
+      when "nop"
+        Nop.new
+      when "recon_adapter"
+        ReconAdapter.new
+      else
+        raise ArgumentError,
+              "Unknown executor #{type.inspect}. Known: #{(KNOWN.keys + @registry.keys).uniq.sort.join(", ")}"
+      end
+    end
+  end
+end
+
+require_relative "executor/base"
+require_relative "executor/openai_chat_completions"
+require_relative "executor/nop"
+require_relative "executor/recon_adapter"

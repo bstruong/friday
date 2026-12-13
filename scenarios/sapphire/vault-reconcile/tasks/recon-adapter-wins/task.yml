@@ -1,0 +1,25 @@
+name: recon-adapter-wins
+kind: graded
+expected_seed: 0
+executor: recon_adapter
+grader: json_schema
+json_mode: true
+skill: recon_balance
+rung: L2
+scaffold: recipe
+required_json_keys:
+- broken_index
+- expected_amount_cents
+- source
+expected_json_values:
+  broken_index: 1
+  expected_amount_cents: -450
+  source: adapter
+adapter:
+  opening_cents: 10000
+  closing_cents: 59550
+  entry_cents: [50000, -400, 0]
+  broken_index: 1
+  llm_suggestion:
+    broken_index: 1
+    expected_amount_cents: -550

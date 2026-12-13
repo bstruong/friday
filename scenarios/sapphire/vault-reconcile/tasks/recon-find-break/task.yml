@@ -1,0 +1,15 @@
+name: recon-find-break
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+json_mode: true
+skill: recon_balance
+rung: L1
+scaffold: recipe
+required_json_keys:
+- broken_index
+- expected_amount_cents
+expected_json_values:
+  broken_index: 1
+  expected_amount_cents: -450

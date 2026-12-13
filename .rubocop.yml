@@ -1,0 +1,16 @@
+AllCops:
+  NewCops: enable
+  DisabledByDefault: true
+  SuggestExtensions: false
+  TargetRubyVersion: 3.2
+  Exclude:
+    - "vendor/**/*"
+    - "results/**/*"
+    - "scenarios/**/*"
+
+Security:
+  Enabled: true
+
+# Tip-copy inherits Alpha style; enable only high-signal Lint later.
+Lint/Syntax:
+  Enabled: true

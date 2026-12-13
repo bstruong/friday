@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,1 @@
++{"summary":"Example Shop receipt INV-9821 for $42.00; no action needed.","risk_indicators":["none"],"action_items":[{"task":"No follow-up required","owner":"none","deadline":"n/a","context":"receipt INV-9821"}]}

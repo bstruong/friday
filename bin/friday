@@ -1,0 +1,414 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "optparse"
+require "json"
+require "fileutils"
+require "time"
+
+require_relative "../lib/friday"
+
+def parse_oracle_options(argv)
+  options = { scenario: "email-triage", task: nil, keep_sandbox: false }
+  parser = OptionParser.new do |opts|
+    opts.banner = "Usage: bin/friday oracle [options]"
+    opts.on("-s", "--scenario ID", "Scenario ID (default: email-triage)") { |v| options[:scenario] = v }
+    opts.on("-t", "--task NAME", "Run only a specific task") { |v| options[:task] = v }
+    opts.on("--keep-sandbox", "Do not remove the temporary sandbox directory") { options[:keep_sandbox] = true }
+  end
+  parser.parse!(argv)
+  options
+end
+
+def parse_run_options(argv)
+  options = {
+    scenario: "email-triage",
+    model: nil,
+    preset: nil,
+    profile: "shipping",
+    task: nil,
+    trials: 1,
+    keep_sandbox: false,
+    dry_run: false,
+    no_gate_halt: false,
+    auto_lifecycle: false,
+    thinking: "low",
+    executor: nil
+  }
+  parser = OptionParser.new do |opts|
+    opts.banner = "Usage: bin/friday run [options]"
+    opts.on("-s", "--scenario ID", "Scenario ID (default: email-triage)") { |v| options[:scenario] = v }
+    opts.on("-m", "--model ID", "Model ID / alias") { |v| options[:model] = v }
+    opts.on("-p", "--preset NAME", "Engine preset name in engine/models.ini") { |v| options[:preset] = v }
+    opts.on("--profile NAME", "Prompt/execution profile: shipping or measurement (default: shipping)") { |v| options[:profile] = v }
+    opts.on("-t", "--task NAME", "Run only a specific task (marks suite_complete=false; not qualification-eligible)") { |v| options[:task] = v }
+    opts.on("--executor NAME", "Force executor (pi, openai_chat_completions, nop)") { |v| options[:executor] = v }
+    opts.on("--trials N", Integer, "Number of trials per task (default: 1)") { |v| options[:trials] = v }
+    opts.on("--thinking LEVEL", "Model thinking budget: off, minimal, low, medium, high, xhigh, max (default: low)") { |v| options[:thinking] = v }
+    opts.on("--keep-sandbox", "Do not remove the temporary sandbox directory") { options[:keep_sandbox] = true }
+    opts.on("--dry-run", "Planning only: verify prompts; no scored trials; not qualification-eligible") { options[:dry_run] = true }
+    opts.on("--no-gate-halt", "Continue running subsequent tasks even if a gate fails") { options[:no_gate_halt] = true }
+    opts.on("--wake", "--auto-lifecycle", "Wake inference engine on demand and sleep after run") { options[:auto_lifecycle] = true }
+  end
+  parser.parse!(argv)
+  options
+end
+
+def parse_qualify_options(argv)
+  options = { run_id: nil, promote: false, role: nil, list: false, manifest: false, export_dir: nil, measurement_run_id: nil }
+  parser = OptionParser.new do |opts|
+    opts.banner = "Usage: bin/friday qualify [options]"
+    opts.on("-r", "--run ID", "Alpha run ID to qualify") { |v| options[:run_id] = v }
+    opts.on("--role ROLE", "Qualification role (coder, scoped_coder, sanitizer, extractor, triager, crm_ops, vault_*, ledger_coder)") { |v| options[:role] = v }
+    opts.on("--measurement-run ID", "Paired measurement run id for ceiling_rung") { |v| options[:measurement_run_id] = v }
+    opts.on("--promote", "Save qualification artifact") { options[:promote] = true }
+    opts.on("-l", "--list", "List all current qualified models") { options[:list] = true }
+    opts.on("-m", "--manifest", "Generate qualifications/manifest.json") { options[:manifest] = true }
+    opts.on("-e", "--export DIR", "Export active qualifications and manifest to a directory") { |v| options[:export_dir] = v }
+  end
+  parser.parse!(argv)
+  options
+end
+
+command = ARGV.shift
+
+case command
+when "oracle"
+  options = parse_oracle_options(ARGV)
+  # measurement profile includes the full ladder (ceiling rungs) for integrity checks
+  scenario = FRIDAY::Scenario.load(options[:scenario], profile: "measurement", only_task: options[:task])
+  runner = FRIDAY::Runner.new(scenario: scenario)
+  success = runner.oracle(only_task: options[:task], keep_sandbox: options[:keep_sandbox])
+  exit(success ? 0 : 1)
+
+when "run"
+  options = parse_run_options(ARGV)
+  suite_complete = options[:task].nil?
+  scenario = FRIDAY::Scenario.load(options[:scenario], profile: options[:profile], only_task: options[:task])
+  begin
+    forced_executor = options[:executor] ? FRIDAY::Executor.resolve(options[:executor]) : nil
+  rescue ArgumentError => e
+    warn "Error: #{e.message}"
+    exit 1
+  end
+  nop_run = forced_executor.is_a?(FRIDAY::Executor::Nop)
+
+  inference_target = nil
+  unless nop_run || options[:dry_run]
+    target_model = options[:model] || scenario.default_model
+    target_preset = options[:preset] || target_model
+    inference_target = FRIDAY::InferenceTarget.from_engine(target_preset)
+  end
+
+  if options[:auto_lifecycle] && inference_target
+    puts "Waking engine on demand for preset #{inference_target.engine_preset} ..."
+    begin
+      inference_target.wake!(wait: true, timeout: 60)
+    rescue StandardError => e
+      warn e.message
+      exit 1
+    end
+  end
+
+  begin
+    runner = FRIDAY::Runner.new(
+      scenario: scenario,
+      inference_target: inference_target,
+      executor: forced_executor,
+      suite_complete: suite_complete
+    )
+
+    result = runner.call(
+      trials: options[:trials],
+      keep_sandbox: options[:keep_sandbox],
+      dry_run: options[:dry_run],
+      no_gate_halt: options[:no_gate_halt],
+      thinking: options[:thinking]
+    )
+    exit(result[:ok] ? 0 : 1)
+  ensure
+    if options[:auto_lifecycle] && inference_target
+      puts "Putting engine to sleep (scale-to-zero) ..."
+      begin
+        inference_target.sleep!
+      rescue StandardError => e
+        warn e.message
+      end
+    end
+  end
+
+when "engine"
+  subcmd = ARGV.shift || "status"
+  manager = FRIDAY::Engine::Manager.new
+
+  case subcmd
+  when "status"
+    st = manager.status
+    puts "=== FRIDAY Engine Status (HTTP) ==="
+    puts "Base URL:  #{st[:base_url]}"
+    puts "Healthy:   #{st[:healthy] ? "yes" : "no"}"
+    puts "Note:      #{st[:note]}"
+    exit(st[:healthy] ? 0 : 1)
+
+  when "up", "down"
+    warn FRIDAY::Engine::Manager::OPS_HINT
+    exit 1
+
+  else
+    warn "Unknown engine command: #{subcmd.inspect} (use: status; start the model server yourself — up/down are not in this gem)"
+    exit 1
+  end
+
+when "qualify"
+  options = parse_qualify_options(ARGV)
+
+  if options[:list]
+    items = FRIDAY::QualificationManifest.active
+    puts "=== Active qualifications (#{items.size} certified) ==="
+    printf "%-12s | %-24s | %-12s | %-8s | %-12s | %s\n", "ROLE", "MODEL", "PRESET", "PASS@1", "EXPIRES IN", "SCENARIO"
+    puts "-" * 88
+    items.sort_by { |q| [ q["role"].to_s, -q["pass_at_1"].to_f ] }.each do |q|
+      exp = Time.parse(q["expires_at"]) rescue nil
+      days_left = exp ? [ ((exp - Time.now.utc) / 86_400).round, 0 ].max : "?"
+      printf "%-12s | %-24s | %-12s | %-8.2f | %-10s d | %s\n",
+             q["role"], q["model_id"], q["prompt_preset"], q["pass_at_1"], "#{days_left}", q["scenario_id"]
+    end
+    exit 0
+  end
+
+  if options[:manifest]
+    manifest = FRIDAY::QualificationManifest.generate
+    puts "✓ Generated qualifications/manifest.json (#{manifest["roles"].keys.size} roles certified)"
+    exit 0
+  end
+
+  if options[:export_dir]
+    copied = FRIDAY::QualificationManifest.export(options[:export_dir])
+    puts "✓ Exported #{copied.size} qualification artifacts to #{options[:export_dir]}"
+    exit 0
+  end
+
+  abort "Error: --run RUN_ID is required (or use --list, --manifest, --export)" unless options[:run_id]
+
+  results_dir = File.join(FRIDAY.config.results_dir, "runs", options[:run_id])
+  summary_file = File.join(results_dir, "summary.json")
+  unless File.file?(summary_file)
+    summary_file = File.join(FRIDAY.config.results_dir, options[:run_id], "summary.json")
+  end
+  abort "Error: summary.json not found for run #{options[:run_id]}" unless File.file?(summary_file)
+
+  summary = JSON.parse(File.read(summary_file))
+  if summary["dry_run"] == true
+    warn "Error: dry-run summaries are not qualification-eligible"
+    exit 1
+  end
+  if summary["suite_complete"] == false
+    warn "Error: partial suites (--task / suite_complete=false) are rejected during qualification"
+    exit 1
+  end
+
+  profile_name = summary["prompt_preset"] || "shipping"
+  scenario = begin
+    FRIDAY::Scenario.load(summary["scenario"], profile: profile_name)
+  rescue ArgumentError
+    nil
+  end
+  verdict = FRIDAY::Qualifier.evaluate(summary, scenario: scenario, role: options[:role])
+
+  report_md = File.join(FRIDAY.config.reports_dir, "#{options[:run_id]}.md")
+  report_uri = File.file?(report_md) ? "reports/#{options[:run_id]}.md" : "results/runs/#{options[:run_id]}/summary.json"
+
+  agg = summary["aggregate"] || {}
+  ceiling_rung = agg["ceiling_rung"] || agg["highest_rung_passed"]
+  if options[:measurement_run_id]
+    meas_path = File.join(FRIDAY.config.results_dir, "runs", options[:measurement_run_id], "summary.json")
+    if File.file?(meas_path)
+      meas = JSON.parse(File.read(meas_path))
+      ceiling_rung = meas.dig("aggregate", "highest_rung_passed") || ceiling_rung
+    end
+  end
+
+  run_manifest_uri = summary["run_manifest_uri"] || "results/runs/#{options[:run_id]}/run_manifest.json"
+  provenance = summary["provenance"]
+  promotable = summary["promotable"] == true && verdict.qualified
+  qual_data = {
+    "schema" => FRIDAY.config.qualification_schema,
+    "model_id" => summary["model_id"],
+    "engine_preset" => summary.dig("inference", "preset") || summary["model_id"],
+    "prompt_preset" => summary["prompt_preset"],
+    "role" => verdict.role,
+    "alpha_run_id" => summary["run_id"] || options[:run_id],
+    "scenario_id" => verdict.scenario_id,
+    "pass_at_1" => verdict.graded_pass_at_1,
+    "gate_pass_at_1" => verdict.gate_pass_at_1,
+    "graded_pass_at_1" => verdict.graded_pass_at_1,
+    "max_rung" => verdict.max_rung,
+    "ceiling_rung" => ceiling_rung,
+    "credit_mean" => verdict.credit_mean,
+    "failure_class_histogram" => verdict.failure_class_histogram,
+    "ship_skills" => verdict.ship_skills,
+    "qualified" => verdict.qualified,
+    "promotable" => promotable,
+    "execution_health" => verdict.execution_health,
+    "gate_status" => verdict.gate_status,
+    "benchmark_verdict" => verdict.benchmark_verdict,
+    "statistical_sufficiency" => verdict.statistical_sufficiency,
+    "qualification_eligible" => verdict.qualification_eligible,
+    "routing_authority" => verdict.routing_authority,
+    "report_uri" => report_uri,
+    "run_manifest_uri" => run_manifest_uri,
+    "qualified_at" => Time.now.utc.iso8601,
+    "expires_at" => (Time.now.utc + (30 * 86_400)).iso8601,
+    "node_class" => FRIDAY.config.node_class
+  }
+  qual_data["provenance"] = provenance if provenance.is_a?(Hash)
+  qual_data["measurement_run_id"] = options[:measurement_run_id] if options[:measurement_run_id]
+  if agg["latency_budgeted_tasks"].to_i.positive?
+    qual_data["latency"] = {
+      "wall_ms_total" => agg["wall_ms_total"],
+      "budgeted_tasks" => agg["latency_budgeted_tasks"],
+      "within_budget" => agg["latency_within_budget"],
+      "workflow_fit" => agg["workflow_fit"]
+    }
+    qual_data["tasks_latency"] = Array(summary["tasks"]).map do |t|
+      next unless t["latency_budget_ms"]
+
+      {
+        "name" => t["name"],
+        "wall_ms" => t["wall_ms"],
+        "latency_budget_ms" => t["latency_budget_ms"],
+        "workflow_tier" => t["workflow_tier"],
+        "within_budget" => t["within_budget"]
+      }
+    end.compact
+  end
+  qual_data["reason"] = verdict.reason unless verdict.qualified
+
+  qual_dir = FRIDAY.config.qualifications_dir
+  FileUtils.mkdir_p(qual_dir)
+  qual_path = File.join(qual_dir, "#{qual_data["model_id"]}__#{qual_data["role"]}__#{qual_data["prompt_preset"]}.json")
+
+  if verdict.qualified || options[:promote]
+    File.write(qual_path, JSON.pretty_generate(qual_data) + "\n")
+  end
+
+  if verdict.qualified
+    puts "✅ Meets delegation policy evidence: #{qual_data["model_id"]} (#{qual_data["prompt_preset"]}) " \
+         "gate First-attempt #{verdict.gate_pass_at_1} / graded First-attempt #{verdict.graded_pass_at_1} " \
+         "max_rung=#{verdict.max_rung || "—"} (routing_authority=#{verdict.routing_authority})"
+    puts "Artifact written to: #{qual_path}"
+    exit 0
+  else
+    puts "❌ Does not meet delegation policy: #{verdict.reason}"
+    puts "Artifact written to: #{qual_path}" if options[:promote]
+    exit 1
+  end
+
+when "capability-map"
+  run_ids = []
+  out_path = nil
+  parser = OptionParser.new do |opts|
+    opts.banner = "Usage: bin/friday capability-map --runs ID[,ID...] [--out PATH]"
+    opts.on("--runs LIST", "Comma-separated run ids") { |v| run_ids = v.split(",").map(&:strip) }
+    opts.on("--out PATH", "Write markdown to PATH") { |v| out_path = v }
+  end
+  parser.parse!(ARGV)
+  abort "Error: --runs is required" if run_ids.empty?
+
+  rows = FRIDAY::CapabilityMap.build(run_ids)
+  md = FRIDAY::CapabilityMap.render_markdown(rows)
+  if out_path
+    FileUtils.mkdir_p(File.dirname(out_path))
+    File.write(out_path, md)
+    puts "✓ Wrote capability map to #{out_path}"
+  else
+    puts md
+  end
+
+when "render-report"
+  run_id = nil
+  out_path = nil
+  parser = OptionParser.new do |opts|
+    opts.banner = "Usage: bin/friday render-report --run ID [--out PATH]"
+    opts.on("-r", "--run ID", "Run id whose retained bundle should be rendered") { |v| run_id = v }
+    opts.on("--out PATH", "Write markdown to PATH (default: reports/<run>.md)") { |v| out_path = v }
+  end
+  parser.parse!(ARGV)
+  abort "Error: --run is required" if run_id.nil? || run_id.empty?
+
+  summary_path = File.join(FRIDAY.config.results_dir, "runs", run_id, "summary.json")
+  abort "Error: missing #{summary_path}" unless File.file?(summary_path)
+  summary = JSON.parse(File.read(summary_path))
+  manifest = FRIDAY::RunManifest.load(run_id)
+  md = FRIDAY::Report.render_from_bundle(summary, run_manifest: manifest)
+  out_path ||= File.join(FRIDAY.config.reports_dir, "#{run_id}.md")
+  FileUtils.mkdir_p(File.dirname(out_path))
+  File.write(out_path, md)
+  puts "✓ Rendered deterministic report to #{out_path}"
+  exit 0
+
+
+when "fixture"
+  subcmd = ARGV.shift
+  case subcmd
+  when "import"
+    export_file = ARGV.shift
+    unless export_file && File.file?(export_file)
+      warn "Usage: bin/friday fixture import <path/to/failure_export.json or session.jsonl>"
+      exit 1
+    end
+    res = FRIDAY::FixtureImporter.import(export_file)
+    puts "✓ Imported failure fixture: #{res[:slug]} (origin: #{res[:origin]})"
+    puts "Draft task created at: #{res[:task_dir]}"
+    puts "Status: #{res[:status]} (add verification_test.rb before admitting to active scenarios)"
+    exit 0
+  else
+    warn "Unknown fixture subcommand: #{subcmd.inspect} (use: import)"
+    exit 1
+  end
+
+when "doctor"
+  puts "=== FRIDAY Doctor: Environment & Topology Preflight ==="
+  puts "Ruby: #{RUBY_VERSION} (target 4.0.7)"
+  puts "Architecture: Pure Ruby CLI harness (v#{FRIDAY::VERSION})"
+  target = FRIDAY::InferenceTarget.from_engine(ARGV[0] || "qwen36-coder-hybrid")
+  puts "Inference Base URL: #{target.base_url}"
+  print "Checking engine connectivity ... "
+  if target.healthy?
+    puts "✓ OK (model #{target.model_id} responsive)"
+  else
+    puts "⚠ UNREACHABLE or model not loaded (expected at #{target.base_url})"
+  end
+
+  if FRIDAY::Isolation.available?
+    puts "Isolation (bwrap): ✓ OK"
+  else
+    puts "Isolation (bwrap): ⚠ Unavailable (chat trials still run; prefer bwrap on campaign hosts)"
+  end
+  exit 0
+
+when "version", "-v", "--version"
+  puts "friday v#{FRIDAY::VERSION} (Ruby #{RUBY_VERSION})"
+
+when nil, "help", "-h", "--help"
+  puts <<~HELP
+    FRIDAY — headless evaluation harness
+
+    Commands:
+      oracle          Zero-model task & grader verification (e.g. bin/friday oracle -s email-triage)
+      run             Run an evaluation scenario (--executor nop for integrity; --profile shipping|measurement)
+      qualify         Promote a run to an friday.qualification.v2 artifact
+      capability-map  Summarize one or more runs as a role × rung capability table
+      render-report   Deterministically re-render reports/<run>.md from retained summary + run_manifest
+      fixture         Ingest failure exports (e.g. bin/friday fixture import <export.json>)
+      engine          Manage inference server lifecycle (status, up, down) on the inference host
+      doctor          Check environment, inference target health, and agent binaries
+      version         Print Alpha and Ruby versions
+
+    Integrity: bin/friday oracle -s SCENARIO && bin/friday run -s SCENARIO --executor nop --no-gate-halt
+    Runtime host: local or remote OpenAI-compatible inference (OPENAI_BASE_URL)
+  HELP
+else
+  warn "Unknown command: #{command.inspect} (try bin/friday help)"
+  exit 1
+end
