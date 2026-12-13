@@ -16,6 +16,8 @@ scripts/__pycache__/
 /.bundle
 /log/*
 /tmp/*
+# Local dumps if FRIDAY_OUTPUT_DIR is pointed inside the clone
+/runs/
 .byebug_history
 .env
 !.env.example

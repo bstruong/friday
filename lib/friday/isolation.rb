@@ -65,6 +65,7 @@ module FRIDAY
       OPENAI_BASE_URL
       OPENAI_API_BASE
       OPENAI_API_KEY
+      LLM_API_KEY
       NODE_PATH
       npm_config_cache
       SSL_CERT_FILE

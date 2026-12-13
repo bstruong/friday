@@ -37,20 +37,25 @@ module FRIDAY
       @harness_dir = nil
     end
 
+    def output_root
+      dir = ENV["FRIDAY_OUTPUT_DIR"].to_s.strip
+      dir.empty? ? root : File.expand_path(dir)
+    end
+
     def scenarios_dir
       @scenarios_dir || File.join(root, "scenarios")
     end
 
     def results_dir
-      @results_dir || File.join(root, "results")
+      @results_dir || File.join(output_root, "results")
     end
 
     def reports_dir
-      @reports_dir || File.join(root, "reports")
+      @reports_dir || File.join(output_root, "reports")
     end
 
     def qualifications_dir
-      @qualifications_dir || File.join(root, "qualifications")
+      @qualifications_dir || File.join(output_root, "qualifications")
     end
 
     def engine_ini_path
