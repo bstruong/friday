@@ -37,6 +37,17 @@ bin/friday oracle -s vault-extract
 Optional env: `FRIDAY_ROOT`, `FRIDAY_MODEL`, `LLAMA_SERVER_URL`.
 Do not commit `results/`, `reports/`, or `.env`.
 
+### Carnelian + Circles baseline
+
+See [`docs/running-baselines.md`](docs/running-baselines.md). Example:
+
+```bash
+export LLM_BASE_URL=http://localhost:8080/v1
+export FRIDAY_MODELS=your-model-id
+./scripts/run_baseline.sh --dry-run
+./scripts/run_baseline.sh
+```
+
 ## Related public repos
 
 | Repo | Role |
