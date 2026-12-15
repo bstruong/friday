@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,1 @@
++{"answers":[{"id":"q1","text":"5 years Rails/Hotwire at Example Labs maps to Example Robotics Forward Deployed customer-embed work","confidence":"high"},{"id":"q2","text":"SF Bay or Remote match the JD location options","confidence":"high"},{"id":"q3","text":"unknown","confidence":"unknown"}]}

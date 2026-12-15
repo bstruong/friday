@@ -5,6 +5,7 @@ grader: json_schema
 default_model: gemma4-12b
 tasks:
   - qa-long-application-form
+  - qa-jd-plus-profile-crossref
 budget:
   wall_seconds: 90
   max_tool_calls: 0
