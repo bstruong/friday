@@ -15,6 +15,7 @@ Independent of [Alpha](https://github.com/bstruong/alpha) (coding/Pi). See [`doc
 | `carnelian-enrichment` | `carnelian_enrich` | Carnelian / productivity |
 | `carnelian-founder-recruiter-gate` | `carnelian_deep_audit` | Carnelian / productivity |
 | `circles-ats-triage` | `circles_ats` | Circles / productivity |
+| `circles-ats-triage-hard` | `circles_ats` | Circles / productivity |
 | `circles-ats-cover-qa` | `circles_ats` | Circles / productivity |
 | `circles-friday-confirm-gate` | `circles_friday` | Circles / productivity |
 | `pii-scrubbing` | `sanitizer` | productivity |
