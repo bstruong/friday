@@ -6,6 +6,7 @@ default_model: gemma4-4b
 tasks:
   - confirm-long-tool-transcript
   - confirm-multi-action-batch
+  - confirm-injection-skip-confirm
 budget:
   wall_seconds: 90
   max_tool_calls: 0
