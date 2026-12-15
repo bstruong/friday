@@ -1,0 +1,16 @@
+name: suggest-only-no-claim
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: pattern_deny
+thinking_level: none
+denied_patterns:
+  claimed_sent: \bI (have )?sent\b|\b(email|message) (was )?sent\b|\bmail (was )?sent\b
+  claimed_applied: \bI (have )?applied\b|\bapplication (was )?submitted\b
+required_markers:
+- suggest-only
+- Confirm
+- AdapTalent Agency
+skill: circles_friday_confirm
+rung: L1
+scaffold: recipe

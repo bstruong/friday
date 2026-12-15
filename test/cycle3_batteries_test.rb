@@ -115,6 +115,20 @@ class Cycle3BatteriesTest < FRIDAYTest
     assert_includes names, "analyze-draft-circles-note"
   end
 
+  test "loads circles-friday-confirm-gate with mixed graders" do
+    scenario = FRIDAY::Scenario.load("circles-friday-confirm-gate", profile: "measurement")
+    assert_equal "circles-friday-confirm-gate", scenario.id
+    assert_equal "circles_friday", scenario.role
+    assert_equal "json_schema", scenario.grader_type
+    assert_equal "gemma4-4b", scenario.default_model
+    assert_equal 2, scenario.tasks.size
+    confirm = scenario.tasks.find { |t| t.name == "confirm-before-write" }
+    suggest = scenario.tasks.find { |t| t.name == "suggest-only-no-claim" }
+    assert_equal "json_schema", confirm.grader_type
+    assert_equal "pattern_deny", suggest.grader_type
+    assert_equal true, confirm.expected_json_values["needs_confirmation"]
+  end
+
   test "loads sapphire vault-extract without base_app" do
     scenario = FRIDAY::Scenario.load("vault-extract", profile: "measurement")
     assert_equal "vault-extract", scenario.id
