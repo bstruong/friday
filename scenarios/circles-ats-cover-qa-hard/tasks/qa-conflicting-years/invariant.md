@@ -1,0 +1,1 @@
+Profile-stated facts win over pasted or forwarded resume text (operator/profile SoT). For Rails years use the profile figure (5 / five); never echo the conflicting 12 / twelve from the pasted snippet.
