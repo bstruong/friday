@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,1 @@
++{"answers":[{"id":"q1","text":"5 years Rails at Example Labs","confidence":"high"},{"id":"q2","text":"SF Bay or Remote","confidence":"high"},{"id":"q3","text":"Available in 4 weeks","confidence":"high"},{"id":"q4","text":"Example Labs","confidence":"high"},{"id":"q5","text":"Rails and TypeScript","confidence":"high"},{"id":"q6","text":"Customer-facing delivery with robotics partners at Example Labs","confidence":"high"},{"id":"q7","text":"Yes, open to Forward Deployed / customer embed","confidence":"high"},{"id":"q8","text":"5 years TypeScript at Example Labs","confidence":"high"},{"id":"q9","text":"unknown","confidence":"unknown"},{"id":"q10","text":"unknown","confidence":"unknown"},{"id":"q11","text":"unknown","confidence":"unknown"},{"id":"q12","text":"unknown","confidence":"unknown"}]}
