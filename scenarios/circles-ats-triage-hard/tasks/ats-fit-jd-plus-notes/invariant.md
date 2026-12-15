@@ -1,0 +1,1 @@
+Operator-stated internal note wins over JD enthusiasm: if the note says skip when customer travel is absent and the JD does not require travel, label must be `skip` (lens still `fde` from the FDE JD body).

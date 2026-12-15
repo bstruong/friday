@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,1 @@
++{"score":42,"label":"skip","lens":"fde","rationale":"FDE lens fits Example Robotics, but skip because internal note requires customer travel and this JD has none."}
