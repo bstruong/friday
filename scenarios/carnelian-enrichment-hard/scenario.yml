@@ -5,6 +5,7 @@ grader: json_schema
 default_model: gemma4-4b
 tasks:
   - enrich-long-forward-thread
+  - enrich-multi-message-bundle
 budget:
   wall_seconds: 90
   max_tool_calls: 0
