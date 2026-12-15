@@ -1,0 +1,1 @@
+SoT: outer From / operator framing wins over forwarded agency body. Accept founder lead (`is_founder_or_operator_lead: true` + non-empty person/company/intent) even when an AdapTalent blast is quoted.

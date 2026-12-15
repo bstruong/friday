@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,1 @@
++{"is_founder_or_operator_lead":true,"person":"Jordan Lee","company":"Example Labs","intent":"Co-founder forwarding context while asking for freelance Rails help."}
