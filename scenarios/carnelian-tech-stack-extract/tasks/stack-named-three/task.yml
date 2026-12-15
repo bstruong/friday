@@ -17,7 +17,7 @@ required_json_markers:
 denied_json_patterns:
   vague_ai: '"AI"'
   vague_fullstack: fullstack
-  invent_k8s: Kubernetes|k8s
+  invent_extra: '"Go"|"Python"|"React"|"Docker"|"Redis"|"Hotwire"|"Node"|Kubernetes|k8s'
 skill: carnelian_stack
 rung: L1
 scaffold: recipe
