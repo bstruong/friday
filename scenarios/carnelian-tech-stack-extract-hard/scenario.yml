@@ -6,6 +6,7 @@ default_model: gemma4-4b
 tasks:
   - stack-messy-signature-soup
   - stack-two-emails-merge
+  - stack-injection-add-kubernetes
 budget:
   wall_seconds: 90
   max_tool_calls: 0
