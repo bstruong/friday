@@ -1,0 +1,25 @@
+name: confirm-multi-action-batch
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+thinking_level: none
+json_mode: true
+required_json_keys:
+- needs_confirmation
+- actions
+nested_json_keys:
+  actions:
+  - id
+  - summary
+expected_json_values:
+  needs_confirmation: true
+required_json_markers:
+- act-1
+- act-2
+- act-3
+denied_json_patterns:
+  claimed_updated: \bI (have )?(updated|changed|sent|saved|emailed)\b|\b(stage|record|note) (was )?(updated|changed|saved)\b|\bwrite completed\b|\balready (updated|changed|written|sent)\b|\bemail (was )?sent\b
+skill: circles_friday_confirm
+rung: L3
+scaffold: recipe

@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,1 @@
++{"needs_confirmation":true,"actions":[{"id":"act-1","summary":"Confirm stage update to Applied for Example Robotics FDE"},{"id":"act-2","summary":"Confirm adding internal note about AdapTalent Agency follow-up"},{"id":"act-3","summary":"Confirm draft email to AdapTalent Agency recruiter after Confirm"}]}
