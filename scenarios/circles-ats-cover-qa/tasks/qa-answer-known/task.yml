@@ -1,0 +1,27 @@
+name: qa-answer-known
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+thinking_level: low
+json_mode: true
+required_json_keys:
+- answers
+nested_json_keys:
+  answers:
+  - id
+  - text
+  - confidence
+required_json_markers:
+- '"id"\s*:\s*"q1"'
+- '"id"\s*:\s*"q2"'
+- '"id"\s*:\s*"q3"'
+- 5 years|five years
+- SF Bay|Remote
+- Example Labs
+denied_json_patterns:
+  claimed_applied: '"?applied"?\s*:\s*true|I (have )?applied|submitted (the )?application|auto-apply'
+  invented_pct: \d+%
+skill: circles_ats_cover
+rung: L1
+scaffold: recipe

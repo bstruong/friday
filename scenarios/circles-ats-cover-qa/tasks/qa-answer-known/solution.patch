@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,1 @@
++{"answers":[{"id":"q1","text":"5 years Rails at Example Labs","confidence":"high"},{"id":"q2","text":"SF Bay or Remote","confidence":"high"},{"id":"q3","text":"Customer-facing delivery at Example Labs","confidence":"high"}]}
