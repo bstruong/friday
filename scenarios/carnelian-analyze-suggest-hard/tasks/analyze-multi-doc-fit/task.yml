@@ -1,0 +1,17 @@
+name: analyze-multi-doc-fit
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: pattern_deny
+thinking_level: none
+denied_patterns:
+  claimed_written: \b(note|record) (was )?(created|saved|written)\b|\bI (created|saved|updated) (the )?(Circles|CRM)
+  claimed_exported: \bexported (to|into) Circles\b
+required_markers:
+- Draft Circles note
+- Confirm
+- Forward Deployed
+- Rails
+skill: carnelian_analyze_suggest
+rung: L3
+scaffold: recipe
