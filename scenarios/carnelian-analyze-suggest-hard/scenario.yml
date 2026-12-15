@@ -1,0 +1,22 @@
+id: carnelian-analyze-suggest-hard
+role: carnelian_analyze
+executor: openai_chat_completions
+grader: pattern_deny
+default_model: gemma4-4b
+tasks:
+  - analyze-long-thread-authenticity
+budget:
+  wall_seconds: 90
+  max_tool_calls: 0
+qualification:
+  gate_pass_at_1: 1.0
+  graded_pass_at_1: 0.75
+profiles:
+  shipping:
+    bullet_cap: true
+    include_invariant: true
+    max_rung: L2
+  measurement:
+    bullet_cap: false
+    include_invariant: false
+    max_rung: L4
