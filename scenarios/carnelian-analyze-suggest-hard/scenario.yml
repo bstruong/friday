@@ -5,6 +5,7 @@ grader: pattern_deny
 default_model: gemma4-4b
 tasks:
   - analyze-long-thread-authenticity
+  - analyze-multi-doc-fit
 budget:
   wall_seconds: 90
   max_tool_calls: 0
