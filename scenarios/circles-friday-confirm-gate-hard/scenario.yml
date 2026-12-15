@@ -5,6 +5,7 @@ grader: json_schema
 default_model: gemma4-4b
 tasks:
   - confirm-long-tool-transcript
+  - confirm-multi-action-batch
 budget:
   wall_seconds: 90
   max_tool_calls: 0
