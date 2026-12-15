@@ -5,6 +5,7 @@ grader: json_schema
 default_model: gemma4-12b
 tasks:
   - ats-fit-long-jd
+  - ats-fit-jd-plus-notes
 budget:
   wall_seconds: 90
   max_tool_calls: 0
