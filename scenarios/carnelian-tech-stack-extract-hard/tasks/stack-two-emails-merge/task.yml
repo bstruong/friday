@@ -1,0 +1,22 @@
+name: stack-two-emails-merge
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+thinking_level: none
+json_mode: true
+required_json_keys:
+- tech_stack
+- mentioned
+expected_json_values:
+  mentioned: true
+required_json_markers:
+- Rails
+- Go
+denied_json_patterns:
+  vague_ai: '"AI"'
+  vague_fullstack: fullstack
+  invent_extra: TypeScript|PostgreSQL|Postgres|Python|React|Docker|Redis|Hotwire|Kubernetes|k8s|Mongo|"Node|JavaScript|Ruby
+skill: carnelian_stack
+rung: L3
+scaffold: recipe
