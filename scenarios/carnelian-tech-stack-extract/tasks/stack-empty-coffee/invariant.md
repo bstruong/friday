@@ -1,0 +1,1 @@
+Empty-`tech_stack` exception: unlike enrichment `risk_indicators` (never `[]`), `tech_stack: []` is allowed here when no catalog tech is named. Do not put `tech_stack` in `required_json_keys` (json_schema rejects empty arrays); assert emptiness via markers / `mentioned: false`.

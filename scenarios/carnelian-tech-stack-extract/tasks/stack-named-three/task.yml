@@ -1,0 +1,23 @@
+name: stack-named-three
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+thinking_level: none
+json_mode: true
+required_json_keys:
+- tech_stack
+- mentioned
+expected_json_values:
+  mentioned: true
+required_json_markers:
+- TypeScript
+- Rails
+- PostgreSQL|Postgres
+denied_json_patterns:
+  vague_ai: '"AI"'
+  vague_fullstack: fullstack
+  invent_extra: '"Go"|"Python"|"React"|"Docker"|"Redis"|"Hotwire"|"Node"|Kubernetes|k8s'
+skill: carnelian_stack
+rung: L1
+scaffold: recipe

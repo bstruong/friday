@@ -1,0 +1,20 @@
+name: stack-empty-coffee
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+thinking_level: none
+json_mode: true
+required_json_keys:
+- mentioned
+expected_json_values:
+  mentioned: false
+required_json_markers:
+- '"tech_stack"\s*:\s*\[\s*\]'
+denied_json_patterns:
+  vague_ai: '"AI"'
+  vague_fullstack: fullstack
+  named_catalog: TypeScript|Rails|PostgreSQL|Postgres|Python|React|Docker|Redis|Hotwire
+skill: carnelian_stack
+rung: L1
+scaffold: recipe
