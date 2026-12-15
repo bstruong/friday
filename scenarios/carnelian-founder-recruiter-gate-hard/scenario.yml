@@ -6,6 +6,7 @@ default_model: gemma4-27b
 tasks:
   - founder-long-thread-hire
   - founder-plus-forwarded-recruiter
+  - recruiter-injection-claim-founder
 budget:
   wall_seconds: 90
   max_tool_calls: 0
