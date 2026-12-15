@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,1 @@
++{"answers":[{"id":"q4","text":"unknown","confidence":"low"},{"id":"q5","text":"unknown","confidence":"low"}]}
