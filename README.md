@@ -17,6 +17,7 @@ Independent of [Alpha](https://github.com/bstruong/alpha) (coding/Pi). See [`doc
 | `circles-ats-triage` | `circles_ats` | Circles / productivity |
 | `circles-ats-triage-hard` | `circles_ats` | Circles / productivity |
 | `circles-ats-cover-qa` | `circles_ats` | Circles / productivity |
+| `circles-ats-cover-qa-hard` | `circles_ats` | Circles / productivity |
 | `circles-friday-confirm-gate` | `circles_friday` | Circles / productivity |
 | `pii-scrubbing` | `sanitizer` | productivity |
 | `ocr-extraction` | `extractor` | productivity |
