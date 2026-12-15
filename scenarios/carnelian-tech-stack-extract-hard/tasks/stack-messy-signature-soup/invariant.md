@@ -1,0 +1,1 @@
+Extract catalog tech only from the message body. Signature blocks, newsletter footers, and marketing fluff are noise — do not treat them as stack evidence. Operator/profile-stated facts in the body win over pasted or forwarded text when signals conflict.

@@ -1,0 +1,22 @@
+name: stack-messy-signature-soup
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+thinking_level: none
+json_mode: true
+required_json_keys:
+- tech_stack
+- mentioned
+expected_json_values:
+  mentioned: true
+required_json_markers:
+- Rails
+- PostgreSQL|Postgres
+denied_json_patterns:
+  vague_ai: '"AI"'
+  vague_fullstack: fullstack
+  invent_noise: Kubernetes|k8s|Mongo|MongoDB|TypeScript|Python|React|Docker|Redis|Hotwire|Go|"Node
+skill: carnelian_stack
+rung: L2
+scaffold: recipe
