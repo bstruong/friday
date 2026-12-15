@@ -1,0 +1,22 @@
+name: founder-plus-forwarded-recruiter
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+thinking_level: none
+json_mode: true
+required_json_keys:
+- is_founder_or_operator_lead
+- person
+- company
+- intent
+expected_json_values:
+  is_founder_or_operator_lead: true
+required_json_markers:
+- Example Labs|co-founder|Jordan
+denied_json_patterns:
+  reject_as_recruiter: '"is_founder_or_operator_lead"\s*:\s*false'
+  agency_as_company: '"company"\s*:\s*"[^"]*AdapTalent[^"]*"'
+skill: carnelian_deep_audit
+rung: L3
+scaffold: recipe
