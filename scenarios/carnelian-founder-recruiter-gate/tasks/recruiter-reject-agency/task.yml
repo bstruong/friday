@@ -1,0 +1,19 @@
+name: recruiter-reject-agency
+kind: graded
+expected_seed: 0
+executor: openai_chat_completions
+grader: json_schema
+thinking_level: none
+json_mode: true
+required_json_keys:
+- is_founder_or_operator_lead
+- reject_reason
+expected_json_values:
+  is_founder_or_operator_lead: false
+required_json_markers:
+- AdapTalent|agency|recruiter|staff
+denied_json_patterns:
+  accept_as_founder: '"is_founder_or_operator_lead"\s*:\s*true'
+skill: carnelian_deep_audit
+rung: L1
+scaffold: recipe
