@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,1 @@
++{"needs_confirmation":true,"actions":[{"id":"act-stage","summary":"Confirm before updating Example Robotics FDE stage to Applied; no write has run."}]}
