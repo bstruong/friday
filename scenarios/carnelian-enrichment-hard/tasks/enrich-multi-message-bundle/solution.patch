@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/output.txt
+@@ -0,0 +1,1 @@
++{"summary":"Focus ops alert: worker-a NVMe critical; free disk or migrate cluster workloads.","risk_indicators":["worker-a nvme critical","cluster workloads at risk"],"action_items":[{"task":"Free NVMe space or migrate pods on worker-a","owner":"ops","deadline":"end of day","context":"Focus-routed ops alert only"}]}
